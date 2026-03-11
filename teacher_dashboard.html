@@ -1,0 +1,226 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(90deg, #e0c3fc, #8ec5fc);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+      background: linear-gradient(60deg, #a2e9fc, #b6febd, #ffcfda, #fff4b4);
+      background-size: 250% 250%;
+      animation: ani 9s ease infinite;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-radius: 0 0 20px 20px;
+    }
+
+    @keyframes ani {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .school-logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .school-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #222;
+      line-height: 1.4;
+    }
+
+    .school-title small {
+      font-size: 16px;
+      color: #4b0082;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 20px;
+      padding: 40px;
+      flex-grow: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgb(253, 247, 252);
+      border-radius: 20px;
+      margin-left: 30px;
+      width: 220px;
+      height: 200px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      padding: 30px 20px;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .icon-circle {
+      width: 100px;
+      height: 100px;
+      background-color: #f2f2f2;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: background-color 0.3s ease;
+    }
+
+    .card:hover .icon-circle {
+      background-color: #ffe0fb;
+    }
+
+    .icon-circle img {
+      width: 60px;
+      height: 60px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #4b0082;
+      text-align: center;
+    }
+
+    footer {
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 15px;
+    }
+
+    .footer-contact {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    .footer-contact a {
+      color: #ffc107;
+      text-decoration: none;
+    }
+
+    .footer-contact a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- School Header -->
+  <div class="header">
+    <img src="gmlogo.jpg" alt="Gyanmangari Vidyapith Logo" class="school-logo">
+    <div class="school-title">
+      Gyanmangari Vidyapith<br>
+      <small>Hello <span id="displayName"></span>, Welcome to Teacher Dashboard</small>
+    </div>
+  </div>
+
+  <!-- Dashboard Grid (4x2 full use icons) -->
+  <div class="dashboard">
+    <div class="card" onclick="window.location.href='teacher_profile.html'">
+      <div class="icon-circle"><img src="profileimg.jpg" alt="Profile"></div>
+      <div class="card-title">Profile</div>
+    </div>
+    <div class="card" onclick="window.location.href='teacher_timetable.html'">
+      <div class="icon-circle"><img src="timetableimg.webp" alt="Timetable"></div>
+      <div class="card-title">Timetable</div>
+    </div>
+    <div class="card" onclick="window.location.href='teacher_attendenc.html'">
+      <div class="icon-circle"><img src="attendenceimg.jpg" alt="Attendance"></div>
+      <div class="card-title">Attendance</div>
+    </div>
+    <div class="card" onclick="window.location.href='teacher_exam.html'">
+      <div class="icon-circle"><img src="examimg.png" alt="Exam"></div>
+      <div class="card-title">Exam</div>
+    </div>
+    <div class="card" onclick="window.location.href='teacher_syllabus.html'">
+      <div class="icon-circle"><img src="syllabusimg.png" alt="Syllabus"></div>
+      <div class="card-title">Syllabus</div>
+    </div>
+    <div class="card" onclick="window.location.href='teacher_result.html'">
+      <div class="icon-circle"><img src="resultimg.avif" alt="Result Entry"></div>
+      <div class="card-title">Result Entry</div>
+    </div>
+    <div class="card" onclick="window.location.href='notice_teacher.html'">
+      <div class="icon-circle"><img src="notice_boardimg.png" alt="Notice"></div>
+      <div class="card-title">Notice Board</div>
+    </div>
+    <div class="card" onclick="window.location.href='performance_teacher.html'">
+      <div class="icon-circle"><img src="performanceimg.jpg" alt="Performance"></div>
+      <div class="card-title">Performance</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    © 2025 Gyanmangari Vidyapith. All rights reserved.
+    <div class="footer-contact">
+      📞 <span>+91 9876543210</span> |
+      📧 <a href="mailto:info@gyanmangari.edu.in">info@gyanmangari.edu.in</a>
+    </div>
+  </footer>
+
+  <!-- Display Teacher Name -->
+  <script>
+    const name = localStorage.getItem("teacherName") || "Teacher";
+    document.querySelectorAll("#displayName").forEach(el => el.textContent = name);
+  </script>
+</body>
+</html>

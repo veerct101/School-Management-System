@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(90deg ,rgb(228, 240, 250) , rgb(170, 204, 250));
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #2e7d32;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    .date-status {
+      margin-top: 300px;
+      background: rgb(236, 236, 253);
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 230px;
+      line-height: 20px;
+      align-self: center;
+      margin: auto;
+      text-align: left;
+      box-shadow: 0px 7px 10px rgba(2,2,2,0.2);
+    }
+
+    #attendanceChart {
+      max-width: 200px;
+      margin: 0 auto;
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Attendance Report</h1>
+  <div id="studentLabel"></div>
+  <div id="result"></div>
+  <canvas id="attendanceChart" width="200" height="200"></canvas>
+  <div id="statusList" class="date-status"></div>
+
+  <script>
+    const studentName = localStorage.getItem("studentName");
+
+    if (!studentName) {
+      document.getElementById("result").innerHTML = "<p style='color:red;'>No student is logged in.</p>";
+    } else {
+      document.getElementById("studentLabel").innerHTML = `<h3>Student: ${studentName}</h3>`;
+
+      fetch("stdattendence.csv")
+        .then(response => {
+          if (!response.ok) throw new Error("Failed to fetch CSV.");
+          return response.text();
+        })
+        .then(data => {
+          const rows = data.trim().split("\n");
+          const headers = rows[0].split(",").map(h => h.trim());
+          const studentRow = rows.find(row => row.startsWith(studentName));
+
+          if (!studentRow) {
+            document.getElementById("result").innerHTML = "<p style='color:red;'>Student not found in the record.</p>";
+            return;
+          }
+
+          const values = studentRow.split(",").slice(1);
+          let present = 0;
+          const statusList = [];
+
+          for (let i = values.length - 1; i >= 0; i--) {
+            const isPresent = values[i].trim() === "1";
+            if (isPresent) present++;
+            statusList.push(`<li><b>${headers[i + 1]}:</b> ${isPresent ? "Present ✅" : "Absent ❌"}</li><hr>`);
+          }
+
+          const total = values.length;
+          const percent = ((present / total) * 100).toFixed(2);
+
+          document.getElementById("result").innerHTML = `<p><b>Total Present:</b> ${present}/${total} (${percent}%)</p>`;
+
+          const ctx = document.getElementById("attendanceChart").getContext("2d");
+          if (window.attChart) window.attChart.destroy();
+          window.attChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+              labels: ['Present', 'Absent'],
+              datasets: [{
+                data: [present, total - present],
+                backgroundColor: ['#4CAF50', '#F44336']
+              }]
+            }
+          });
+
+          document.getElementById("statusList").innerHTML = `<ul>${statusList.join("")}</ul>`;
+        })
+        .catch(error => {
+          document.getElementById("result").innerHTML = `<p style='color:red;'>Error: ${error.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overall Performance Summary</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(90deg, #bdd7f7, #e7eafd);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h2 {
+      color: #4b0082;
+      margin-bottom: 20px;
+    }
+
+    .circle-container {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: conic-gradient(#4caf50 0% 0%, #ddd 0% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      font-size: 16px;
+      color: #333;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .circle span {
+      font-weight: bold;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      margin-top: 30px;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    th {
+      background: #6a5acd;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Performance Circle</h2>
+  <div class="circle-container" id="circleContainer"></div>
+
+  <script>
+    const studentName = (localStorage.getItem("studentName") || "").toLowerCase().trim();
+
+    fetch("exmsch.csv")
+      .then(response => {
+        if (!response.ok) throw new Error("Failed to fetch marks data.");
+        return response.text();
+      })
+      .then(data => {
+        const rows = data.trim().split("\n");
+        const headers = rows[0].split(",");
+        const circleContainer = document.getElementById("circleContainer");
+
+        const subjectMap = {}; 
+
+        let totalMarks = 0, totalCount = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const cols = rows[i].split(",");
+
+          if (cols[0].toLowerCase().trim() !== studentName) continue;
+
+          for (let j = 1; j < headers.length; j++) {
+            const subjectMatch = headers[j].match(/\(([^)]+)\)/);
+            const subject = subjectMatch ? subjectMatch[1] : headers[j];
+            const mark = parseFloat(cols[j]);
+
+            if (!isNaN(mark)) {
+              if (!subjectMap[subject]) subjectMap[subject] = [];
+              subjectMap[subject].push(mark);
+              totalMarks += mark;
+              totalCount++;
+            }
+          }
+
+          if (totalCount > 0) {
+            const percentage = Math.round((totalMarks / (totalCount * 100)) * 100);
+            const circle = document.createElement("div");
+            circle.className = "circle";
+            circle.style.background = `conic-gradient(#4caf50 0% ${percentage}%, #ddd ${percentage}% 100%)`;
+            circle.innerHTML = `<span>${percentage}%</span><div style="font-size:12px;">${cols[0]}</div>`;
+            circleContainer.appendChild(circle);
+          }
+        }
+
+        // Show subject-wise totals table
+        if (Object.keys(subjectMap).length > 0) {
+          const resultDiv = document.createElement("div");
+          resultDiv.style.marginTop = "30px";
+          resultDiv.style.padding = "20px";
+          resultDiv.style.background = "#ffffff";
+          resultDiv.style.boxShadow = "0 4px 10px rgba(0,0,0,0.2)";
+          resultDiv.style.borderRadius = "10px";
+          resultDiv.style.width = "80%";
+
+          let html = `<h2 style="color: #4b0082;">Subject-wise Marks</h2>`;
+          html += `<table><tr><th>Subject</th><th>Scored</th><th>Out of</th><th>Average</th></tr>`;
+
+          for (let subject in subjectMap) {
+            const scores = subjectMap[subject];
+            const total = scores.reduce((a, b) => a + b, 0);
+            const count = scores.length;
+            const outOf = count * 100;
+            const avg = (total / count).toFixed(2);
+            html += `<tr><td>${subject}</td><td>${total}</td><td>${outOf}</td><td>${avg}</td></tr>`;
+          }
+
+          html += `</table>`;
+
+          const totalOutOf = totalCount * 100;
+          html += `<p style="margin-top:15px;"><strong>Total of all subjects:</strong> ${totalMarks} / ${totalOutOf}</p>`;
+
+          resultDiv.innerHTML = html;
+          document.body.appendChild(resultDiv);
+        }
+      })
+      .catch(error => {
+        document.body.innerHTML += `<p style="color:red;">Error: ${error.message}</p>`;
+      });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weekly Timetable</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #e0f7fa, #e1f5fe);
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00796b;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            border-style: dashed;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #00acc1;
+            color: white;
+            font-size: 18px;
+        }
+
+        td {
+            font-size: 16px;
+        }
+
+        
+
+        tr:hover td {
+            background-color: #d7ffd9;
+        }
+
+        td.break {
+            font-weight:bolder;
+            text-decoration:dotted;
+        }
+
+        td.lecture {
+            color: #a74432;
+        }
+        td.reading
+        {
+            color: #3e5ab7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Weekly Timetable (Mon–Sat)</h1>
+
+    <table>
+        <tr>
+            <th>Time</th>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+            <th>Saturday</th>
+        </tr>
+        <tr>
+            <td>08:00 - 09:00</td>
+            <td class="lecture"> Physics</td>
+            <td class="lecture"> Physics</td>
+            <td class="lecture"> Physics</td>
+            <td class="lecture"> Physics</td>
+            <td class="lecture"> Physics</td>
+            <td class="lecture"> Physics</td>
+        </tr>
+        <tr>
+            <td>09:00 - 10:00</td>
+            <td class="lecture"> Chemistry</td>
+            <td class="lecture"> Chemistry</td>
+            <td class="lecture"> Chemistry</td>
+            <td class="lecture"> Chemistry</td>
+            <td class="lecture"> Chemistry</td>
+            <td class="lecture"> Chemistry</td>
+        </tr>
+        <tr>
+            <td>10:00 - 11:00</td>
+            <td class="lecture"> Mathematics</td>
+            <td class="lecture"> Mathematics</td>
+            <td class="lecture"> Mathematics</td>
+            <td class="lecture"> Mathematics</td>
+            <td class="lecture"> Mathematics</td>
+            <td class="lecture"> Mathematics</td>
+        </tr>
+        <tr>
+            <td>11:00 - 11:30</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+        </tr>
+        <tr>
+            <td>11:30 - 12:30</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+        </tr>
+        <tr>
+            <td>12:30 - 01:30</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+        </tr>
+        <tr>
+            <td>01:30 - 02:00</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+        </tr>
+        <tr>
+            <td>02:00 - 03:00</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+        </tr>
+        <tr>
+            <td>03:00 - 04:00</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+            <td class="reading">Reading</td>
+        </tr>
+        <tr>
+            <td>04:00 - 04:30</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+            <td class="break">Break</td>
+        </tr>
+        <tr>
+            <td>04:30 - 06:00</td>
+            <td class="reading">Reading  </td>
+            <td class="reading">Reading  </td>
+            <td class="reading">Reading  </td>
+            <td class="reading">Reading  </td>
+            <td class="reading">Reading  </td>
+            <td class="reading">Reading  </td>
+        </tr>
+    </table>
+</body>
+
+</html>

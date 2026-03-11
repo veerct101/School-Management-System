@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Attendance Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #eef5ff, #d7e5fc);
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 30px;
+    }
+
+    button {
+      margin: 10px;
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #36d1dc, #5b86e5);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #5b86e5, #36d1dc);
+    }
+
+    .section {
+      display: none;
+      margin-top: 30px;
+    }
+
+    h2 {
+      color: #34495e;
+      margin-bottom: 10px;
+      border-left: 5px solid #2980b9;
+      padding-left: 10px;
+      text-align: left;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #ccc;
+    }
+
+    th {
+      background-color: #2c3e50;
+      color: white;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tr:hover {
+      background-color: #b3ebfe;
+    }
+
+    .present {
+      color: green;
+      font-weight: bold;
+    }
+
+    .absent {
+      color: red;
+      font-weight: bold;
+    }
+
+    .error {
+      color: red;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📊 Attendance Dashboard</h1>
+
+  <button onclick="toggleSection('studentSection')">📘 View Student Attendance</button>
+  <button onclick="toggleSection('teacherSection')">👨‍🏫 View My Attendance</button>
+
+  <div id="studentSection" class="section">
+    <h2>📘 Students Attendance</h2>
+    <div id="studentTable"></div>
+  </div>
+
+  <div id="teacherSection" class="section">
+    <h2>👨‍🏫 My Attendance</h2>
+    <div id="teacherTable"></div>
+  </div>
+
+  <script>
+    function toggleSection(id) {
+      const student = document.getElementById("studentSection");
+      const teacher = document.getElementById("teacherSection");
+      student.style.display = id === "studentSection" ? "block" : "none";
+      teacher.style.display = id === "teacherSection" ? "block" : "none";
+    }
+
+    function renderStudentAttendance(csvData, containerId) {
+      const lines = csvData.trim().split("\n");
+      const headers = lines[0].split(",").map(h => h.trim());
+      const rows = lines.slice(1).map(line => line.split(",").map(cell => cell.trim()));
+
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const tbody = document.createElement("tbody");
+
+      const headerRow = document.createElement("tr");
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        headerRow.appendChild(th);
+      });
+      headerRow.innerHTML += "<th>Total Present</th><th>Percentage</th>";
+      thead.appendChild(headerRow);
+
+      rows.forEach(row => {
+        const tr = document.createElement("tr");
+        let presentCount = 0;
+
+        row.forEach((cell, i) => {
+          const td = document.createElement("td");
+          if (i === 0) {
+            td.textContent = cell;
+          } else {
+            if (cell === "1") {
+              td.innerHTML = "<span class='present'>✅</span>";
+              presentCount++;
+            } else {
+              td.innerHTML = "<span class='absent'>❌</span>";
+            }
+          }
+          tr.appendChild(td);
+        });
+
+        const totalDays = row.length - 1;
+        const percent = ((presentCount / totalDays) * 100).toFixed(2);
+
+        const tdPresent = document.createElement("td");
+        tdPresent.textContent = `${presentCount}/${totalDays}`;
+
+        const tdPercent = document.createElement("td");
+        tdPercent.textContent = `${percent}%`;
+
+        tr.appendChild(tdPresent);
+        tr.appendChild(tdPercent);
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      document.getElementById(containerId).innerHTML = "";
+      document.getElementById(containerId).appendChild(table);
+    }
+
+    function renderTeacherSelfAttendance(csvData, containerId) {
+      const teacherName = localStorage.getItem("teacherName");
+      if (!teacherName) {
+        document.getElementById(containerId).innerHTML = `<p class="error">No teacher is logged in.</p>`;
+        return;
+      }
+
+      const lines = csvData.trim().split("\n");
+      const headers = lines[0].split(",").map(h => h.trim());
+      const rows = lines.slice(1).map(line => line.split(",").map(cell => cell.trim()));
+      const teacherRow = rows.find(row => row[0] === teacherName);
+
+      if (!teacherRow) {
+        document.getElementById(containerId).innerHTML = `<p class="error">Teacher "${teacherName}" not found in CSV.</p>`;
+        return;
+      }
+
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const tbody = document.createElement("tbody");
+
+      const headerRow = document.createElement("tr");
+      headerRow.innerHTML = "<th>Date</th><th>Status</th>";
+      thead.appendChild(headerRow);
+
+      let presentCount = 0;
+      const attendanceData = teacherRow.slice(1).map((mark, idx) => {
+        const date = headers[idx + 1];
+        const status = mark === "1" ? "✅ Present" : "❌ Absent";
+        if (mark === "1") presentCount++;
+        return { date, status };
+      });
+
+      attendanceData.reverse().forEach(({ date, status }) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${date}</td><td>${status}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      const totalDays = teacherRow.length - 1;
+      const percent = ((presentCount / totalDays) * 100).toFixed(2);
+
+      const summaryRow = document.createElement("tr");
+      summaryRow.innerHTML = `<td><b>Total Present:</b> ${presentCount}/${totalDays}</td><td><b>${percent}%</b></td>`;
+      summaryRow.style.backgroundColor = "#e0f7fa";
+      summaryRow.style.fontWeight = "bold";
+      tbody.prepend(summaryRow);
+
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      document.getElementById(containerId).innerHTML = "";
+      document.getElementById(containerId).appendChild(table);
+    }
+
+    // Fetch and render student attendance
+    fetch("stdattendence.csv")
+      .then(res => res.text())
+      .then(csv => renderStudentAttendance(csv, "studentTable"))
+      .catch(err => {
+        document.getElementById("studentTable").innerHTML = `<p style="color:red;">Error loading student CSV: ${err.message}</p>`;
+      });
+
+    // Fetch and render teacher (self) attendance
+    fetch("teacher_attendance.csv")
+      .then(res => res.text())
+      .then(csv => renderTeacherSelfAttendance(csv, "teacherTable"))
+      .catch(err => {
+        document.getElementById("teacherTable").innerHTML = `<p style="color:red;">Error loading teacher CSV: ${err.message}</p>`;
+      });
+  </script>
+</body>
+</html>

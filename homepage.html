@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gyanmangari Vidyapith Dashboard</title>
+  <style>
+    body {
+      background-color: #fff3f0;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header with logo */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+      background: linear-gradient(60deg, #61d9fa, #8afb95, #fbcbd6, #fff4b4);
+      background-size: 250% 250%;
+      animation: ani 9s ease infinite;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .school-logo {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .school-title {
+      font-size: 26px;
+      font-weight: bold;
+      color: #222;
+      line-height: 1.4;
+    }
+
+    .school-title small {
+      font-size: 16px;
+      font-weight: normal;
+      color: #444;
+    }
+
+    @keyframes ani {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    #result {
+      margin-top: 15px;
+      font-size: 18px;
+      text-align: center;
+      color: red;
+    }
+
+    #dashboard {
+      display: none;
+      padding: 30px 20px;
+      flex: 1;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      justify-items: center;
+      padding-top: 30px;
+    }
+
+    .icon-box {
+      text-align: center;
+      width: 140px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .icon-box:hover {
+      transform: scale(1.05);
+    }
+
+    .icon {
+      height: 120px;
+      width: 120px;
+      border-radius: 50%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      margin: auto;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 6px rgba(1, 1, 1, 0.2);
+    }
+
+    .icon-label {
+      font-size: 17px;
+      color: #222;
+      line-height: 1.4;
+    }
+
+    /* Icon backgrounds */
+    .profil {
+      background-image: url('profileimg.jpg');
+    }
+
+    .attendence {
+      background-image: url('attendenceimg.jpg');
+    }
+
+    .completedexam {
+      background-image: url('completedexam.avif');
+    }
+
+    .upcomingexam {
+      background-image: url('upcomingimg.avif');
+    }
+
+    .result {
+      background-image: url('resultimg.avif');
+    }
+
+    .timetable {
+      background-image: url('timetableimg.webp');
+    }
+
+    .syllabus {
+      background-image: url('syllabusimg.png');
+    }
+
+    .performance {
+      background-image: url('performanceimg.jpg');
+    }
+
+    /* Footer */
+    footer {
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .footer-contact {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    .footer-contact span {
+      display: inline-block;
+      margin: 0 8px;
+    }
+
+    .footer-contact a {
+      color: #ffc107;
+      text-decoration: none;
+    }
+
+    .footer-contact a:hover {
+      text-decoration: underline;
+    }
+
+    .top-button {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .top-button button {
+      padding: 12px 25px;
+      font-size: 18px;
+      font-weight: 600;
+      background-color: #fdbb52;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      animation: textcolor 0.35s infinite alternate;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+     @keyframes textcolor {
+      0% {
+        color: white;
+      }
+      
+      35% {
+        color: white;
+      }
+      100%{
+        color: red;
+      }
+    }
+
+    .top-button button:hover {
+      background-color: #d68910;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header with Logo and School Name -->
+  <div class="header">
+    <img src="gmlogo.jpg" alt="Gyanmangari Vidyapith Logo" class="school-logo">
+    <div class="school-title">
+      Gyanmangari Vidyapith<br>
+      <small>Hello <span id="displayName"></span>, Welcome to School Management System</small>
+    </div>
+  </div>
+
+  <div class="top-button">
+    <button onclick="location.href='notice_student.html'">📝 Notice Board</button>
+  </div>
+
+
+  <!-- Error or Info Display -->
+  <div id="result"></div>
+
+  <!-- Dashboard Icons -->
+  <div id="dashboard">
+    <div class="icon-grid">
+      <div class="icon-box" onclick="location.href='profile.html'">
+        <div class="icon profil"></div>
+        <div class="icon-label">Profile</div>
+      </div>
+
+      <div class="icon-box" onclick="location.href='attendence.html'">
+        <div class="icon attendence"></div>
+        <div class="icon-label">Attendance</div>
+      </div>
+
+      <div class="icon-box" onclick="location.href='completedexam.html'">
+        <div class="icon completedexam"></div>
+        <div class="icon-label">Completed<br>Exam</div>
+      </div>
+
+      <div class="icon-box" onclick="location.href='upcomingexam.html'">
+        <div class="icon upcomingexam"></div>
+        <div class="icon-label">Upcoming<br>Exam</div>
+      </div>
+
+      <div class="icon-box" onclick="location.href='result.html'">
+        <div class="icon result"></div>
+        <div class="icon-label">Result</div>
+      </div>
+
+      <div class="icon-box" onclick="location.href='timetable.html'">
+        <div class="icon timetable"></div>
+        <div class="icon-label">Timetable</div>
+      </div>
+
+      <div class="icon-box" onclick="location.href='syllabus.html'">
+        <div class="icon syllabus"></div>
+        <div class="icon-label">Syllabus</div>
+      </div>
+
+      <div class="icon-box" onclick="location.href='performance.html'">
+        <div class="icon performance"></div>
+        <div class="icon-label">Overall<br>Performance</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Gyanmangari Vidyapith. All rights reserved.
+    <div class="footer-contact">
+      📞 <span>+91-9876543210</span> |
+      📧 <a href="mailto:info@gyanmangari.edu.in">info@gyanmangari.edu.in</a>
+    </div>
+  </footer>
+
+  <script>
+    const name = localStorage.getItem("studentName");
+
+    if (!name) {
+      document.getElementById("result").textContent = "Login required. Redirecting to login page...";
+      setTimeout(() => {
+        window.location.href = "loginrestriction.html";
+      }, 2000);
+    }
+    else {
+      document.getElementById("dashboard").style.display = "block";
+      document.getElementById("result").textContent = "";
+      document.getElementById("displayName").textContent = name;
+
+
+    }
+  </script>
+</body>
+
+</html>

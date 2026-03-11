@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="studentNoticeApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Notice Board</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(-45deg, #ffecd2, #fcb69f, #a1c4fd, #c2e9fb);
+      background-size: 400% 400%;
+      animation: bgChange 15s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 15px;
+    }
+
+    @keyframes bgChange {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 30px 20px;
+      width: 100%;
+      max-width: 850px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 30px;
+      margin-bottom: 30px;
+      font-weight: 700;
+    }
+
+    .notice {
+      background: #ffffffea;
+      border-left: 5px solid #3498db;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      animation: fadeNotice 0.4s ease;
+    }
+
+    @keyframes fadeNotice {
+      from {
+        opacity: 0;
+        transform: translateX(-15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .notice h3 {
+      margin: 0 0 8px;
+      color: #2c3e50;
+      font-size: 20px;
+    }
+
+    .notice p {
+      margin: 0;
+      color: #333;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #444;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body ng-controller="StudentNoticeController">
+
+  <div class="container">
+    <h1>📢 Notice Board</h1>
+
+    <div class="notice" ng-repeat="n in studentNotices">
+      <h3>📌 {{n.title}}</h3>
+      <p>{{n.content}}</p>
+    </div>
+
+    <div class="footer">Stay updated! Check this board regularly 📚</div>
+  </div>
+
+  <script>
+    angular.module("studentNoticeApp", [])
+      .controller("StudentNoticeController", function ($scope) {
+        $scope.studentNotices = [
+          {
+            title: "📅 Practical Schedule",
+            content: "All 12th PSM students must report for Biology practicals on 6th July 2025, 9:00 AM in Lab Room A."
+          },
+          {
+            title: "🧪 Science Fair Participation",
+            content: "Interested 11th PSM students can register for the Inter-School Science Fair by 10th July 2025. Form available at Room 203."
+          },
+          {
+            title: "📚 Physics Extra Class",
+            content: "Physics extra class for 12th PSM will be held every Saturday at 1:00 PM in Lecture Hall 2. Attendance is compulsory."
+          },
+          {
+            title: "📖 Unit Test Reminder",
+            content: "Unit Tests for both 11th and 12th PSM will begin from 15th July 2025. Detailed time-table will be shared soon."
+          },
+          {
+            title: "🎓 Career Guidance Seminar",
+            content: "A special seminar on career paths after 12th Science will be held on 20th July 2025 in the auditorium. Open for both classes."
+          }
+        ];
+      });
+  </script>
+
+</body>
+</html>

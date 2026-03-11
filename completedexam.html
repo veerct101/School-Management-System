@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Completed Exams</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #d9ecfd;
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: green;
+      font-size: 40px;
+    }
+
+    .exam-block {
+      background: #f2fafd;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 600px;
+      line-height: 25px;
+      font-size: 19px;
+      font-family: 'Trebuchet MS', sans-serif;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .error {
+      text-align: center;
+      color: red;
+      font-size: 18px;
+    }
+
+    #displayName {
+      font-size: 21px;
+      text-align: center;
+      margin-top: 10px;
+      color: #444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Completed Exams</h1>
+  <div id="displayName"></div>
+  <div id="examList"></div>
+
+  <script>
+    const studentID = localStorage.getItem("studentName");
+
+    if (!studentID) {
+      document.getElementById("examList").innerHTML = "<p class='error'>Student not logged in.</p>";
+    } else {
+      document.getElementById("displayName").textContent = `Logged in as: ${studentID}`;
+
+      fetch("exmsch.csv")
+        .then(res => {
+          if (!res.ok) throw new Error("Failed to load CSV file.");
+          return res.text();
+        })
+        .then(text => {
+          const rows = text.trim().split("\n");
+          const headers = rows[0].split(",").map(h => h.trim());
+          const studentRow = rows.find(row => row.startsWith(studentID));
+
+          if (!studentRow) {
+            document.getElementById("examList").innerHTML = "<p class='error'>Student data not found.</p>";
+            return;
+          }
+
+          const values = studentRow.split(",");
+          const completedExams = [];
+
+          const today = new Date();
+
+          function parseExamDate(header) {
+            const dateMatch = header.match(/^(\d{2})-(\d{2})-(\d{4})/);
+            if (!dateMatch) return null;
+
+            const [_, dd, mm, yyyy] = dateMatch;
+            return new Date(`${yyyy}-${mm}-${dd}`);
+          }
+
+          for (let i = headers.length - 1; i >= 1; i--) {
+            const mark = values[i]?.trim();
+            if (mark && mark.toLowerCase() !== "scheduled") {
+              const examDate = parseExamDate(headers[i]);
+              if (examDate && examDate < today) {
+                completedExams.push({ subjectDate: headers[i], mark });
+              }
+            }
+          }
+
+          const container = document.getElementById("examList");
+
+          if (completedExams.length === 0) {
+            container.innerHTML = "<p class='error'>No completed exams found.</p>";
+          } else {
+            const div = document.createElement("div");
+            div.className = "exam-block";
+            let html = "<ul>";
+            completedExams.forEach((exam, index) => {
+              html += `<li><b>${exam.subjectDate}</b></li>`;
+              if ((index + 1) % 3 === 0 && index + 1 !== completedExams.length) {
+                html += `<hr>`;
+              }
+            });
+
+            html += "</ul>";
+            div.innerHTML = html;
+            container.appendChild(div);
+          }
+        })
+        .catch(err => {
+          document.getElementById("examList").innerHTML =
+            `<p class='error'>Error: ${err.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+
+</html>

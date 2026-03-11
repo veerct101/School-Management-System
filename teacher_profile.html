@@ -1,0 +1,119 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Teacher Info Viewer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdfbfb, #ebedee);
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #4b0082;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        #displayName {
+            font-size: 20px;
+            color: #6a1b9a;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #result {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        li {
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            font-size: 17px;
+        }
+
+        li:last-child {
+            border-bottom: none;
+        }
+
+        b {
+            color: #333;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Teacher Profile</h1>
+    <div id="displayName"></div>
+    <div id="result"></div>
+
+    <script>
+        function searchTeacher() {
+            const inputName = document.getElementById("displayName").textContent.toLowerCase().trim();
+
+            fetch("teacher_profiles.csv")
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Failed to fetch CSV file.");
+                    }
+                    return response.text();
+                })
+                .then(data => {
+                    const rows = data.trim().split("\n");
+                    const headers = rows[0].split(",");
+                    let result = "";
+
+                    for (let i = 1; i < rows.length; i++) {
+                        const cols = rows[i].split(",");
+                        if (cols[0].toLowerCase().trim() === inputName) {
+                            result += "<ul>";
+                            headers.forEach((h, j) => {
+                                result += `<li><b>${h.trim()}:</b> ${cols[j].trim()}</li>`;
+                            });
+                            result += "</ul>";
+                            break;
+                        }
+                    }
+
+                    if (result === "") {
+                        result = "<p class='error'>Teacher not found!</p>";
+                    }
+
+                    document.getElementById("result").innerHTML = result;
+                })
+                .catch(error => {
+                    document.getElementById("result").innerHTML =
+                        `<p class='error'>Error: ${error.message}</p>`;
+                });
+        }
+
+        // Get name from localStorage
+        const teacherName = localStorage.getItem("teacherName") || "Unknown";
+        document.getElementById("displayName").textContent = teacherName;
+        searchTeacher();
+    </script>
+</body>
+
+</html>

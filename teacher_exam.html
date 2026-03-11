@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Teacher Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #e9f7f7; padding: 20px; }
+    h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+    .tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+    .tab-button { padding: 10px 20px; background: #2980b9; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    .tab-button:hover { background: #1f6390; }
+    .section { display: none; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 12px; border: 1px solid #ccc; text-align: center; }
+    th { background: #34495e; color: white; }
+    tr:nth-child(odd) { background-color: #ffffff; }
+    tr:nth-child(even) { background-color: #cff9e2; }
+    .error { color: red; text-align: center; margin-top: 20px; }
+    h2 { color: #185a9d; }
+  </style>
+</head>
+<body>
+  <h1>📘 Teacher Dashboard</h1>
+  <div id="error" class="error"></div>
+
+  <div class="tabs">
+    <button class="tab-button" onclick="showSection('upcomingSection')">📅 Upcoming Exams</button>
+    <button class="tab-button" onclick="showSection('completedSection')">✅ Completed Exams</button>
+  </div>
+
+  <div id="upcomingSection" class="section">
+    <h2>📅 Upcoming Exams</h2>
+    <table id="upcomingTable">
+      <thead>
+        <tr><th>Date</th><th>Subject</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="completedSection" class="section">
+    <h2>✅ Completed Exams</h2>
+    <table id="completedTable">
+      <thead>
+        <tr><th>Date</th><th>Subject</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    }
+
+    // Simple CSV parser to handle commas and quoted fields
+    function parseCSV(csv) {
+      const lines = [];
+      let currentLine = [];
+      let currentField = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < csv.length; i++) {
+        const char = csv[i];
+        if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          currentLine.push(currentField.trim());
+          currentField = "";
+        } else if (char === "\n" && !inQuotes) {
+          currentLine.push(currentField.trim());
+          lines.push(currentLine);
+          currentLine = [];
+          currentField = "";
+        } else {
+          currentField += char;
+        }
+      }
+      if (currentField || currentLine.length) {
+        currentLine.push(currentField.trim());
+        lines.push(currentLine);
+      }
+      return lines;
+    }
+
+    async function main() {
+      const teacherName = localStorage.getItem("teacherName");
+      if (!teacherName) {
+        document.getElementById("error").textContent = "Error: No teacher is logged in.";
+        return;
+      }
+
+      let teacherSubject = "";
+
+      try {
+        // Fetch and parse teacher_profiles.csv
+        const teacherCSV = await fetch("teacher_profiles.csv").then(res => {
+          if (!res.ok) throw new Error("Failed to fetch teacher_profiles.csv");
+          return res.text();
+        });
+        const teacherLines = parseCSV(teacherCSV).slice(1); // Skip header
+        for (let line of teacherLines) {
+          const [name, subject] = line;
+          if (name === teacherName) {
+            teacherSubject = subject;
+            break;
+          }
+        }
+
+        if (!teacherSubject) {
+          document.getElementById("error").textContent = `Teacher "${teacherName}" not found in teacher_profiles.csv.`;
+          return;
+        }
+
+        // Map subject aliases to match teacher_profiles.csv
+        const subjectMap = {
+          "Mathematics": "Maths",
+          "Physics": "Physics",
+          "Chemistry": "Chemistry"
+        };
+
+        // Fetch and parse exmsch.csv
+        const examCSV = await fetch("exmsch.csv").then(res => {
+          if (!res.ok) throw new Error("Failed to fetch exmsch.csv");
+          return res.text();
+        });
+        const examLines = parseCSV(examCSV);
+        const header = examLines[0].slice(1); // Skip "Name" column
+
+        const upcoming = [], completed = [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // Parse header to extract date and subject
+        for (let col of header) {
+          const match = col.match(/^(\d{2}-\d{2}-\d{4}) \((.+)\)$/);
+          if (!match) continue;
+          const [_, dateStr, subject] = match;
+          const normalizedSubject = subjectMap[subject] || subject;
+
+          if (normalizedSubject !== teacherSubject) continue;
+
+          const examDate = new Date(dateStr.split("-").reverse().join("-"));
+          if (isNaN(examDate)) {
+            console.warn(`Invalid date: ${dateStr}`);
+            continue;
+          }
+
+          const row = `<tr><td>${dateStr}</td><td>${normalizedSubject}</td></tr>`;
+          (examDate < today ? completed : upcoming).push({ date: examDate, row });
+        }
+
+        // Sort exams
+        completed.sort((a, b) => b.date - a.date);
+        upcoming.sort((a, b) => a.date - b.date);
+
+        // Update tables
+        document.querySelector("#completedTable tbody").innerHTML = completed.length
+          ? completed.map(e => e.row).join("")
+          : "<tr><td colspan='2'>No completed exams found.</td></tr>";
+        document.querySelector("#upcomingTable tbody").innerHTML = upcoming.length
+          ? upcoming.map(e => e.row).join("")
+          : "<tr><td colspan='2'>No upcoming exams found.</td></tr>";
+
+      } catch (err) {
+        document.getElementById("error").textContent = "Error: " + err.message;
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>

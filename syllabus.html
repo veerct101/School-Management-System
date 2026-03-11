@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chapter Completion Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #e7f3ff;
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #0077b6;
+    }
+
+    .subject-buttons {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .subject-buttons button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      background-color: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .subject-buttons button:hover {
+      background-color: #005f87;
+    }
+
+    .chapter-card {
+      background: white;
+      margin: 10px auto;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .chapter-card:hover {
+      background-color: #f0faff;
+    }
+
+    .chapter-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      color: #222;
+    }
+
+    .chapter-card p {
+      margin: 5px 0;
+      font-size: 16px;
+    }
+
+    .status-complete {
+      color: green;
+      font-weight: bold;
+    }
+
+    .status-pending {
+      color: red;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Subject Chapter Completion</h1>
+
+  <div class="subject-buttons">
+    <button onclick="loadSubject('phy.csv')">Physics</button>
+    <button onclick="loadSubject('chem.csv')">Chemistry</button>
+    <button onclick="loadSubject('math.csv')">Math</button>
+  </div>
+
+  <div id="chapterList"></div>
+
+  <script>
+    function loadSubject(filename) {
+      fetch(filename)
+        .then(response => {
+          if (!response.ok) throw new Error("File not found");
+          return response.text();
+        })
+        .then(csv => {
+          const rows = csv.trim().split("\n");
+
+          // Auto-detect separator (tab or comma)
+          const delimiter = rows[0].includes("\t") ? "\t" : ",";
+
+          const headers = rows[0].split(delimiter).map(h => h.trim());
+
+          const chapters = rows.slice(1).map(row => {
+            const cols = row.split(delimiter).map(col => col.trim());
+            return {
+              number: cols[0],
+              name: cols[1],
+              weightage: cols[2],
+              complete: cols[3] === "1"
+            };
+          });
+
+          const container = document.getElementById("chapterList");
+          container.innerHTML = "";
+
+          chapters.forEach((chapter, index) => {
+            const card = document.createElement("div");
+            card.className = "chapter-card";
+            card.innerHTML = `
+              <h3>Chapter ${chapter.number}: ${chapter.name}</h3>
+              <p><strong>Weightage:</strong> ${chapter.weightage}</p>
+              <p class="${chapter.complete ? 'status-complete' : 'status-pending'}">
+                ${chapter.complete ? 'Completed' : 'Not Completed'}
+              </p>
+              <p class="hidden" id="detail-${index}">Status: ${chapter.complete ? '✅ You have completed this chapter.' : '❌ This chapter is pending. Complete it soon.'}</p>
+            `;
+
+            card.addEventListener('click', () => {
+              const detail = document.getElementById(`detail-${index}`);
+              detail.classList.toggle("hidden");
+            });
+
+            container.appendChild(card);
+          });
+        })
+        .catch(error => {
+          document.getElementById("chapterList").innerHTML =
+            `<p style="color:red;text-align:center;">Error: ${error.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+</html>

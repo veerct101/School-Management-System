@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Completed Exams</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #d9ecfd;
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2b7a0b;
+      font-size: 40px;
+    }
+
+    #displayName {
+      text-align: center;
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 25px;
+    }
+
+    .exam-card {
+      margin: 15px auto;
+      padding: 18px 25px;
+      max-width: 550px;
+      border-radius: 10px;
+      color: rgb(0, 0, 0);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .error {
+      text-align: center;
+      color: red;
+      font-size: 18px;
+    }
+
+    /* Color groups */
+    .color1 { background: #eaf5ff; }
+    .color2 { background: #ddf9f1; }
+    .color3 { background: #e5f6ff; }
+    .color4 { background:#defdf4; }
+    .color5 { background: #daeffa; }
+    .color6 { background: #e3faf3; }
+
+    .exam-card h3 {
+      margin: 0;
+    }
+
+    .exam-card p {
+      margin: 6px 0;
+      font-size: 17px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Result</h1>
+  <div id="displayName"></div>
+  <div id="examList"></div>
+
+  <script>
+    const studentID = localStorage.getItem("studentName");
+
+    if (!studentID) {
+      document.getElementById("examList").innerHTML = "<p class='error'>Student not logged in.</p>";
+    } else {
+      document.getElementById("displayName").textContent = `Logged in as: ${studentID}`;
+
+      fetch("exmsch.csv")
+        .then(res => {
+          if (!res.ok) throw new Error("Failed to load CSV file.");
+          return res.text();
+        })
+        .then(text => {
+          const rows = text.trim().split("\n");
+          const headers = rows[0].split(",").map(h => h.trim());
+          const studentRow = rows.find(row => row.startsWith(studentID));
+
+          if (!studentRow) {
+            document.getElementById("examList").innerHTML = "<p class='error'>Student data not found.</p>";
+            return;
+          }
+
+          const values = studentRow.split(",");
+          const completedExams = [];
+          const today = new Date();
+
+          function parseExamDate(header) {
+            const match = header.match(/^(\d{2})-(\d{2})-(\d{4})\s*\((.*?)\)/);
+            if (!match) return null;
+            const [_, dd, mm, yyyy, subject] = match;
+            return {
+              dateObj: new Date(`${yyyy}-${mm}-${dd}`),
+              formattedDate: `${dd}-${mm}-${yyyy}`,
+              subject
+            };
+          }
+
+          for (let i = 1; i < headers.length; i++) {
+            const mark = values[i]?.trim();
+            const parsed = parseExamDate(headers[i]);
+            if (parsed && mark && mark.toLowerCase() !== "scheduled" && parsed.dateObj < today) {
+              completedExams.push({
+                subject: parsed.subject,
+                date: parsed.formattedDate,
+                dateObj: parsed.dateObj,
+                mark
+              });
+            }
+          }
+
+          completedExams.sort((a, b) => b.dateObj - a.dateObj);
+
+          const container = document.getElementById("examList");
+
+          if (completedExams.length === 0) {
+            container.innerHTML = "<p class='error'>No completed exams found.</p>";
+          } else {
+            const colorClasses = ["color1", "color2", "color3", "color4", "color5", "color6"];
+
+            completedExams.forEach((exam, i) => {
+              const groupIndex = Math.floor(i / 3) % colorClasses.length; // change color every 3 cards
+              const colorClass = colorClasses[groupIndex];
+
+              const div = document.createElement("div");
+              div.className = `exam-card ${colorClass}`;
+              div.innerHTML = `
+                <h3>${exam.subject}</h3>
+                <p><strong>Date:</strong> ${exam.date}</p>
+                <p><strong>Mark:</strong> ${exam.mark}</p>
+              `;
+              container.appendChild(div);
+            });
+          }
+        })
+        .catch(err => {
+          document.getElementById("examList").innerHTML =
+            `<p class='error'>Error: ${err.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+
+</html>

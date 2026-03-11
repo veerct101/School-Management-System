@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="noticeApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Notice Board</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #eef2f7;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo img {
+      width: 100px;
+      display: block;
+      margin: 0 auto 20px;
+      border-radius: 10px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 30px;
+    }
+
+    .notice {
+      border-left: 5px solid #3498db;
+      padding-left: 15px;
+      margin-bottom: 20px;
+      background-color: #f8f9fa;
+      padding: 10px 15px;
+      border-radius: 5px;
+      transition: opacity 0.5s ease;
+    }
+
+    .fade-out {
+      opacity: 0;
+    }
+
+    .notice h3 {
+      color: #2980b9;
+      margin: 0 0 5px;
+    }
+
+    .notice p {
+      margin: 0;
+    }
+
+    .buttons {
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    .buttons button {
+      margin: 0 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #2980b9;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .buttons button:hover {
+      background-color: #1c5980;
+    }
+
+    .input-area {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    textarea {
+      width: 90%;
+      height: 100px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: none;
+    }
+
+    .input-area button {
+      margin-top: 10px;
+      background-color: #27ae60;
+    }
+
+    .input-area button:hover {
+      background-color: #1e874b;
+    }
+  </style>
+</head>
+
+<body ng-controller="NoticeController">
+
+  <div class="container">
+    <div class="logo">
+      <img src="gmlogo.jpg" alt="School Logo">
+    </div>
+
+    <h1>📢 Teacher Notice Board</h1>
+
+    <div class="notice" ng-repeat="n in notices" ng-class="{'fade-out': fading}">
+      <h3>📌 {{n.title}}</h3>
+      <p>{{n.content}}</p>
+    </div>
+
+    <div class="buttons">
+      <button ng-click="clearNotices()">Clear All Notices</button>
+      <button ng-click="showInput = true">Send to Students</button>
+    </div>
+
+    <div class="input-area" ng-show="showInput">
+      <textarea ng-model="newNotice" placeholder="Type your notice here..."></textarea><br>
+      <button ng-click="sendNotice()">Send Notice</button>
+    </div>
+  </div>
+
+  <script>
+    angular.module("noticeApp", [])
+      .controller("NoticeController", function ($scope, $timeout) {
+        $scope.teacherName = localStorage.getItem("teacherName") || "Unknown Teacher";
+
+        $scope.notices = [
+          {
+            title: "Parent-Teacher Meeting",
+            content: "The next PTM is on 5th July 2025 at 10:00 AM in the school auditorium."
+          },
+          {
+            title: "Unit Test Schedule",
+            content: "Unit tests will begin from 8th July 2025. Time table will be uploaded soon."
+          },
+          {
+            title: "Staff Meeting",
+            content: "All teachers are requested to attend the staff meeting on 4th July 2025 at 3:30 PM."
+          }
+        ];
+
+        $scope.fading = false;
+        $scope.showInput = false;
+        $scope.newNotice = "";
+
+        $scope.clearNotices = function () {
+          $scope.fading = true;
+          $timeout(function () {
+            $scope.notices = [];
+            $scope.fading = false;
+          }, 500);
+        };
+
+        $scope.sendNotice = function () {
+          if ($scope.newNotice.trim() !== "") {
+            const title = "Notice for students from " + $scope.teacherName;
+            $scope.notices.push({
+              title: title,
+              content: $scope.newNotice
+            });
+            alert("📨 Notice sent to students!");
+            $scope.newNotice = "";
+            $scope.showInput = false;
+          } else {
+            alert("❗ Please type a notice before sending.");
+          }
+        };
+      });
+  </script>
+
+</body>
+</html>

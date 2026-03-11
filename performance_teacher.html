@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Summary</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(90deg, #bdd7f7, #e7eafd);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h2 {
+      color: #4b0082;
+      margin-bottom: 20px;
+    }
+
+    #searchBox {
+      padding: 10px 15px;
+      font-size: 16px;
+      width: 45%;
+      margin-bottom: 20px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    #studentList {
+      display: grid;
+      gap: 16px;
+      width: 45%;
+      margin-bottom: 30px;
+    }
+
+    .student-name {
+      background: #94cdf8;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: black;
+      font-size: large;
+      text-align: center;
+      transition: background 0.4s;
+    }
+
+    .student-name:hover {
+      background: #64bbfe;
+    }
+
+    .detail-container {
+      width: 80%;
+      display: none;
+      margin-bottom: 20px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    th {
+      background: #64a6fc;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    .summary-box {
+      margin-top: 30px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      width: 80%;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Click a Student Name to View Details</h2>
+  <input type="text" id="searchBox" placeholder="🔍 Search student name..." />
+
+  <div id="studentList"></div>
+  <div id="subjectAverageSummary"></div>
+
+  <script>
+    const studentList = document.getElementById("studentList");
+    const searchBox = document.getElementById("searchBox");
+    let studentDivs = [];
+
+    fetch("exmsch.csv")
+      .then(response => {
+        if (!response.ok) throw new Error("Failed to fetch marks data.");
+        return response.text();
+      })
+      .then(data => {
+        const rows = data.trim().split("\n");
+        const headers = rows[0].split(",");
+
+        const subjectMapAll = {};
+
+        for (let i = 1; i < rows.length; i++) {
+          const cols = rows[i].split(",");
+          const studentName = cols[0].trim();
+          const subjectMap = {};
+          let totalMarks = 0, totalCount = 0;
+
+          for (let j = 1; j < headers.length; j++) {
+            const subjectMatch = headers[j].match(/\(([^)]+)\)/);
+            const subject = subjectMatch ? subjectMatch[1] : headers[j].trim();
+            const mark = parseFloat(cols[j]);
+
+            if (!isNaN(mark)) {
+              if (!subjectMap[subject]) subjectMap[subject] = [];
+              subjectMap[subject].push(mark);
+              if (!subjectMapAll[subject]) subjectMapAll[subject] = [];
+              subjectMapAll[subject].push(mark);
+              totalMarks += mark;
+              totalCount++;
+            }
+          }
+
+          const studentDiv = document.createElement("div");
+          studentDiv.className = "student-name";
+          studentDiv.textContent = studentName;
+          studentDiv.dataset.index = i;
+
+          const detailDiv = document.createElement("div");
+          detailDiv.className = "detail-container";
+          detailDiv.id = `details-${i}`;
+
+          let html = `<h2>${studentName}'s Subject-wise Marks</h2>`;
+          html += `<table><tr><th>Subject</th><th>Scored</th><th>Out of</th><th>Average</th></tr>`;
+
+          for (let subject in subjectMap) {
+            const scores = subjectMap[subject];
+            const total = scores.reduce((a, b) => a + b, 0);
+            const count = scores.length;
+            const outOf = count * 100;
+            const avg = (total / count).toFixed(2);
+            html += `<tr><td>${subject}</td><td>${total}</td><td>${outOf}</td><td>${avg}</td></tr>`;
+          }
+
+          const totalOutOf = totalCount * 100;
+          const avgAll = (totalMarks / totalCount).toFixed(2);
+          const percentage = ((totalMarks / totalOutOf) * 100).toFixed(2);
+
+          html += `</table>
+            <p><strong>Total:</strong> ${totalMarks} / ${totalOutOf}</p>
+            <p><strong>Average:</strong> ${avgAll}</p>
+            <p><strong>Percentage:</strong> ${percentage}%</p>`;
+
+          detailDiv.innerHTML = html;
+
+          studentDiv.addEventListener("click", () => {
+            detailDiv.style.display = detailDiv.style.display === "block" ? "none" : "block";
+          });
+
+          studentDivs.push({ name: studentName.toLowerCase(), div: studentDiv, detail: detailDiv });
+          studentList.appendChild(studentDiv);
+          studentList.appendChild(detailDiv);
+        }
+
+        const avgDiv = document.getElementById("subjectAverageSummary");
+        let summaryHTML = `<div class="summary-box"><h2>📊 Average Marks per Subject (All Students)</h2><table>
+          <tr><th>Subject</th><th>Average Mark</th></tr>`;
+
+        for (let subject in subjectMapAll) {
+          const scores = subjectMapAll[subject];
+          const total = scores.reduce((a, b) => a + b, 0);
+          const avg = (total / scores.length).toFixed(2);
+          summaryHTML += `<tr><td>${subject}</td><td>${avg}</td></tr>`;
+        }
+
+        summaryHTML += `</table></div>`;
+        avgDiv.innerHTML = summaryHTML;
+      })
+      .catch(error => {
+        document.body.innerHTML += `<p style="color:red;">Error: ${error.message}</p>`;
+      });
+
+    // 🔍 Filter functionality
+    searchBox.addEventListener("input", () => {
+      const query = searchBox.value.toLowerCase();
+      studentList.innerHTML = "";
+      studentDivs.forEach(({ name, div, detail }) => {
+        if (name.includes(query)) {
+          studentList.appendChild(div);
+          studentList.appendChild(detail);
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
